@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Sample FinOps dashboard with invented data.">
+<title>Northwind Cloud spend review</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23257de0'/><path d='M4 12V8M8 12V4M12 12V6' stroke='white' stroke-width='2'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><strong>Northwind Cloud</strong><span>Spend review, November 2026</span></div>
+    <nav aria-label="Pages">
+      <a href="#summary">Summary</a><a href="#details">Details</a><a href="#focus">FOCUS</a><a href="#ask">Questions</a><a href="#next">What's next</a>
+    </nav>
+  </div>
+</header>
+<p class="notice"><span class="wrap">Sample project. The company and every number are invented. Real vendor names are used only as labels.</span></p>
+<main class="wrap">
+
+<section id="summary">
+  <h1 id="headline"></h1>
+  <p class="lead" id="lead"></p>
+  <div class="tiles" id="tiles"></div>
+  <article class="card">
+    <h2>Cloud cost is growing about <span data-t="growth"></span>% a month</h2>
+    <p class="sub">Cloud cost per month, with a six-month forecast</p>
+    <div id="c-trend"></div>
+    <p class="note" id="trend-note"></p>
+  </article>
+  <article class="card">
+    <h2 id="bridge-title"></h2>
+    <p class="sub">Change in monthly cloud cost, November 2025 to November 2026</p>
+    <div id="c-bridge"></div>
+  </article>
+  <article class="card">
+    <h2>Where to save</h2>
+    <p class="sub">Estimated savings per year, before any one-off refunds</p>
+    <div id="savings"></div>
+  </article>
+  <div class="two">
+    <article class="card"><h2>Money to claim back</h2><div id="claims"></div></article>
+    <article class="card"><h2>Contracts that need a decision</h2><div id="renewals"></div></article>
+  </div>
+</section>
+
+<section id="details" hidden>
+  <h1>Details behind the summary</h1>
+  <article class="card"><h2>AWS is about half of the cloud bill</h2><p class="sub">Cloud cost per month by provider</p><div id="c-providers"></div></article>
+  <div class="two">
+    <article class="card"><h2 id="team-title"></h2><p class="sub">Cloud cost by team, November 2026</p><div id="c-teams"></div></article>
+    <article class="card"><h2>Unused software seats</h2><p class="sub">Cost per year of seats nobody uses, top 10 tools</p><div id="c-seats"></div></article>
+  </div>
+  <article class="card"><h2>Each customer project costs slightly less than a year ago</h2><p class="sub">Cloud cost per active customer project, per month</p><div id="c-unit"></div></article>
+  <article class="card"><h2>Fewer servers get a discount than a year ago</h2><p class="sub">Share of eligible cost covered by a commitment, per month</p><div id="c-coverage"></div></article>
+  <article class="card"><h2>We use most commitments fully, except Google's</h2><p class="sub">Share of each commitment that was really used, per month</p><div id="c-util"></div></article>
+</section>
+
+<section id="focus" hidden>
+  <h1>One format for every cloud bill</h1>
+  <p class="lead">FOCUS is an open standard that gives every provider's bill the same column names. This page reads any FOCUS file, so a new provider needs no new reports.</p>
+  <div class="card load">
+    <div><strong id="focus-name">Loading sample…</strong><p class="note" id="focus-meta"></p></div>
+    <div class="actions">
+      <label class="button">Open a FOCUS file<input type="file" id="focus-file" accept=".csv,text/csv"></label>
+      <button type="button" id="focus-reset" hidden>Back to sample</button>
+      <a class="button quiet" href="focus-sample.csv" download>Download sample</a>
+    </div>
+    <p class="note">Your file is read inside your browser and is not uploaded. CSV, up to 150 MB.</p>
+    <p class="error" id="focus-error" role="alert" hidden></p>
+  </div>
+  <div id="focus-out">
+    <div class="tiles" id="focus-tiles"></div>
+    <div class="two">
+      <article class="card"><h2>Cost by category</h2><p class="sub">Effective cost: discounts and prepaid fees spread over the days they cover</p><div id="c-fcat"></div></article>
+      <article class="card"><h2>Cost by service</h2><p class="sub">Effective cost, top 10</p><div id="c-fsvc"></div></article>
+    </div>
+    <article class="card"><h2>Commitments, used and unused</h2><div id="focus-commit"></div></article>
+  </div>
+  <article class="card"><h2>Checked with the official FOCUS validator</h2><div id="focus-check"></div></article>
+</section>
+
+<section id="ask" hidden>
+  <h1>Questions this data can answer</h1>
+  <p class="lead">These questions and answers were prepared in advance. Each one shows the query and the result behind it. A live version, where you type your own question, is described under <a href="#next">What's next</a>.</p>
+  <div class="ask"><div id="q-list" role="group" aria-label="Questions"></div><article class="card" id="q-out" aria-live="polite"></article></div>
+</section>
+
+<section id="next" hidden>
+  <h1>What could be built next</h1>
+  <p class="lead">This is a simple version. For a developer platform that runs on several clouds, the same base could grow in these directions.</p>
+  <div class="cards">
+    <article class="card"><h2>Ask in plain words</h2><p>Type "Why did storage go up?" and get an answer with the numbers behind it.</p><p class="how"><b>For:</b> Finance and team leads, without waiting for a report.</p><p class="how"><b>How:</b> an AI model with read-only access to approved views, tested on questions with known answers.</p></article>
+    <article class="card"><h2>Cost and margin per customer</h2><p>See which plans and customers earn money after their cloud cost, and which don't.</p><p class="how"><b>For:</b> Finance and product, when they set prices and limits.</p><p class="how"><b>How:</b> join usage per customer project with the cloud bill and revenue. Today the model has one average for all projects.</p></article>
+    <article class="card"><h2>Alerts for unusual cost</h2><p>Tell the right team the next morning. The September spike ran for three days and cost $180K.</p><p class="how"><b>For:</b> Engineering teams, for their own services.</p><p class="how"><b>How:</b> compare each day with the same weekday before, then post to chat or email.</p></article>
+    <article class="card"><h2>Renewals and purchasing</h2><p>Start each renewal 90 days early, with usage, price history and competing offers in one place.</p><p class="how"><b>For:</b> Procurement, finance and the team that owns the tool.</p><p class="how"><b>How:</b> contract, seat and bid tables are already in the model. Add reminders and an approval step.</p></article>
+    <article class="card"><h2>Commitment planner</h2><p>Test a commitment before buying it: what we save, and what we lose if usage falls.</p><p class="how"><b>For:</b> Finance and platform engineering, before each purchase.</p><p class="how"><b>How:</b> the savings calculation already exists. Add sliders for size, length and growth.</p></article>
+    <article class="card"><h2>Budget against actual</h2><p>Show each team its budget, its forecast and the difference.</p><p class="how"><b>For:</b> Budget owners, every month.</p><p class="how"><b>How:</b> add a budget table from finance. The forecast already exists.</p></article>
+    <article class="card"><h2>Fresh data every day</h2><p>Load provider bills each night instead of exporting them by hand.</p><p class="how"><b>For:</b> Everyone who reads this dashboard.</p><p class="how"><b>How:</b> FOCUS exports from each provider, checked and loaded into the database on a schedule.</p></article>
+    <article class="card"><h2>An owner for every cost</h2><p>15% of cloud cost has no team. Find the owner, share it fairly, or switch it off.</p><p class="how"><b>For:</b> Finance and engineering leads.</p><p class="how"><b>How:</b> required tags for new resources, plus an agreed rule for shared cost.</p></article>
+  </div>
+  <article class="card">
+    <h2>How this was built</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Tool</th><th>What it does here</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>PostgreSQL and SQL</td><td>Stores about 72,000 rows of costs, contracts, invoices and seats. Views keep one definition for each number.</td><td>In use</td></tr>
+        <tr><td>Python</td><td>Calculates savings and the forecast, converts the bill to FOCUS and exports the data for this site.</td><td>In use</td></tr>
+        <tr><td>FOCUS 1.2</td><td>The common format for bills, checked with the official validator.</td><td>In use</td></tr>
+        <tr><td>HTML, CSS and JavaScript</td><td>This website. No frameworks, no tracking and no login.</td><td>In use</td></tr>
+        <tr><td>GitHub Pages</td><td>Hosts the site for free.</td><td>In use</td></tr>
+        <tr><td>Metabase</td><td>Lets people build their own charts without SQL.</td><td>Tested locally</td></tr>
+        <tr><td>AI model</td><td>Answers questions in plain words.</td><td>Idea</td></tr>
+      </tbody></table></div>
+  </article>
+</section>
+</main>
+<div id="tip" role="status" hidden></div>
+<noscript><p class="wrap">This page needs JavaScript to draw its charts.</p></noscript>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
