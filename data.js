@@ -1,5 +1,6 @@
 window.DATA = {
  "month": "2026-11-01",
+ "as_of": "2026-12-26",
  "trend": {
   "actual": [
    {
@@ -134,7 +135,9 @@ window.DATA = {
   "end": 2368403.4499999997,
   "usage": 633897.0724055899,
   "price": 56201.74759441011,
-  "unused": 2600.199999999997
+  "unused": 2600.199999999997,
+  "unused_before": 54854.91,
+  "unused_now": 57455.11
  },
  "savings": [
   {
@@ -1061,7 +1064,7 @@ window.DATA = {
  "questions": [
   {
    "q": "Which team spends the most on cloud?",
-   "a": "The database team, with 28% of November's bill. The second biggest line has no owner at all.",
+   "a": "The Database team, with 28% of November's bill. The second biggest line has no owner at all.",
    "sql": "select coalesce(t.name, 'No owner') as team, sum(c.cost_usd) as cost_usd\nfrom cloud_costs c\nleft join teams t on t.id = c.team_id\nwhere c.usage_date >= '2026-11-01' and c.usage_date < '2026-12-01'\ngroup by t.name\norder by cost_usd desc\nlimit 8",
    "result": {
     "columns": [

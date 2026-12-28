@@ -65,6 +65,7 @@ button,.button{font:inherit;font-size:14px;font-weight:500;background:var(--link
 #q-out .answer{font-size:18px;margin:4px 0 16px}
 pre{overflow-x:auto;background:var(--page);border-radius:6px;padding:14px;font-size:13px;line-height:1.5;margin:8px 0 0}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);border-radius:6px;padding:8px 10px;font-size:13px;max-width:260px;white-space:pre-line}
+footer{border-top:1px solid var(--line);padding:20px 0 32px;font-size:14px;color:var(--soft)}
 @media (max-width:480px){nav{gap:0;margin:0 -6px;font-size:14px}nav a{padding:10px 6px}}
 @media (max-width:760px){.ask{grid-template-columns:minmax(0,1fr)}.card{padding:16px}.brand span{display:block;margin:0}}
 @media print{nav,.actions{display:none}.card{break-inside:avoid}}

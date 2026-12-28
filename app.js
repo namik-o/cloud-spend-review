@@ -26,6 +26,7 @@ const full = v => "$" + Math.round(v).toLocaleString("en-US");
 const date = (iso, opts) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { timeZone: "UTC", ...opts });
 const month = iso => date(iso, { month: "short", year: "numeric" });
 const day = iso => date(iso, { day: "numeric", month: "short", year: "numeric" });
+const teamName = t => t === "untagged" ? "No owner" : t[0].toUpperCase() + t.slice(1);
 const change = (a, b) => (b >= a ? "+" : "−") + Math.abs(100 * (b / a - 1)).toFixed(1) + "%";
 
 function tip(text, x, y) {
@@ -174,7 +175,8 @@ function summary() {
   const b = D.bridge, total = b.end - b.start;
   $("bridge-title").textContent = `${Math.round(100 * b.usage / total)}% of the increase comes from using more`;
   bars("c-bridge", [{ name: "More usage", value: b.usage }, { name: "Higher average price", value: b.price }, { name: "Unused commitments", value: b.unused }], v => "+" + money(v));
-  $("c-bridge").append(el("p", { className: "note" }, `Total change: +${money(total)} a month. Customer projects grew ${Math.round(100 * (u.projects / u0.projects - 1))}% over the same time, so cost per project went from $${u0.usd.toFixed(2)} to $${u.usd.toFixed(2)}. The average price rose because fewer servers get a discount.`));
+  $("c-bridge").append(el("p", { className: "note" }, `Total change: +${money(total)} a month. Customer projects grew ${Math.round(100 * (u.projects / u0.projects - 1))}% over the same time, so cost per project went from $${u0.usd.toFixed(2)} to $${u.usd.toFixed(2)}. The average price rose because fewer servers get a discount.`),
+    el("p", { className: "note" }, `Unused commitments already cost about ${full(b.unused_before)} a month in November 2025. They cost ${full(b.unused_now)} a month now, so the change over the year is small even though the waste is not.`));
 
   $("savings").replaceChildren(...D.savings.map(s => el("div", { className: "save" },
     el("strong", {}, s.title), el("span", { className: "usd" }, full(s.usd)),
@@ -184,8 +186,9 @@ function summary() {
   const label = { "duplicate invoice": "Paid twice", overbilled: "Billed too much", "missing invoice": "No invoice received" };
   $("claims").replaceChildren(table(["Invoice", "Problem", "Difference"], D.claims.map(c => [`${c.provider}, ${month(c.month)}`, label[c.result] || c.result, full(Math.abs(c.difference_usd))]), [2]),
     el("p", { className: "note" }, "The missing invoice is not a saving. Expect that cost to arrive later."));
+  $("renewals-title").textContent += `, as of ${day(D.as_of)}`;
   $("renewals").replaceChildren(table(["Contract", "Per year", "Decide by"], D.renewals.map(r => [r.vendor + (r.auto_renew === "t" ? " (renews by itself)" : ""), full(r.annual_value_usd),
-    r.days_left_to_cancel < 0 ? el("span", { className: "late" }, `${day(r.cancel_by_date)}, passed`) : day(r.cancel_by_date)]), [1]),
+    r.days_left_to_cancel < 0 ? el("span", { className: "late" }, `${day(r.cancel_by_date)}. ${r.auto_renew === "t" ? `Notice date missed, renews ${day(r.end_date)}` : "Overdue, decide now"}`) : day(r.cancel_by_date)]), [1]),
     el("p", { className: "note" }, "Dates are counted from 26 December 2026, the last day of data."));
 }
 
@@ -201,7 +204,7 @@ function details() {
   $("c-providers").parentNode.querySelector("h2").textContent = `${providers.series[0].name} is ${Math.round(100 * share)}% of the cloud bill`;
   chart("c-providers", { ...providers, kind: "stack", format: money });
   $("team-title").textContent = `${Math.round(D.untagged.pct)}% of cloud cost has no owner`;
-  bars("c-teams", D.teams.map(t => ({ name: t.team === "untagged" ? "No owner" : t.team[0].toUpperCase() + t.team.slice(1), value: t.cost_usd, color: t.team === "untagged" ? "var(--s2)" : "var(--s1)" })));
+  bars("c-teams", D.teams.map(t => ({ name: teamName(t.team), value: t.cost_usd, color: t.team === "untagged" ? "var(--s2)" : "var(--s1)" })));
   bars("c-seats", D.seats.map(s => ({ name: s.vendor, value: s.usd, tip: `${s.vendor}\n${s.seats_active} of ${s.seats_paid} seats used\nRenews ${day(s.renewal_date)}` })));
   $("c-seats").append(asTable(["Tool", "Paid", "Used", "Unused cost"], D.seats.map(s => [s.vendor, s.seats_paid, s.seats_active, full(s.usd)])));
   const dollars = v => "$" + v.toFixed(2), pct = v => v.toFixed(0) + "%";
@@ -290,7 +293,7 @@ function showFocus(name, s) {
   const saved = s.list - s.usage;
   $("focus-tiles").replaceChildren(
     tile("Billed cost", m(s.billed), "What the invoices say"),
-    tile("Effective cost", m(s.effective), "With prepaid fees spread over time"),
+    tile("Effective cost", m(s.effective), Math.abs(s.billed - s.effective) < .005 ? "There were no upfront payments to spread this month" : "With prepaid fees spread over time"),
     ...(s.hasList && s.list > 0 ? [tile("List cost of usage", m(s.list), "The same usage at full price"),
       tile("Net saving from discounts", m(saved), `${(100 * saved / s.list).toFixed(1)}% below full price, after unused commitments`)] : []));
   bars("c-fcat", top(s.category, 10), m); bars("c-fsvc", top(s.service, 10), m);
@@ -330,7 +333,7 @@ function focus() {
 // -------------------------------------------------------------- questions
 function questions() {
   const words = c => { const t = c.replace(/_usd$/, "").replace(/_pct$/, " %").replace(/_/g, " "); return t[0].toUpperCase() + t.slice(1); };
-  const show = (v, c) => v == null ? "–" : v === "t" ? "Yes" : v === "f" ? "No" : /^\d{4}-\d\d-\d\d$/.test(v) ? (c === "month" || c === "invoice_month" ? month(v) : day(v))
+  const show = (v, c) => v == null ? "–" : c === "team" ? teamName(v) : v === "t" ? "Yes" : v === "f" ? "No" : /^\d{4}-\d\d-\d\d$/.test(v) ? (c === "month" || c === "invoice_month" ? month(v) : day(v))
     : /_usd$/.test(c) ? "$" + Number(v).toLocaleString("en-US", { maximumFractionDigits: c.includes("per_project") ? 2 : 0, minimumFractionDigits: c.includes("per_project") ? 2 : 0 }) : /_pct$/.test(c) ? v + "%" : /^\d+$/.test(v) ? Number(v).toLocaleString("en-US") : v;
   const open = n => {
     const q = D.questions[n], c = q.result.columns;
